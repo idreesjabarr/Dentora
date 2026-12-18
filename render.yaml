@@ -1,0 +1,111 @@
+# DENTORA — Render Blueprint (Docker web service for the Laravel API).
+# Apply with Render → New → Blueprint, then connect this repository.
+# The Neon database is created separately on neon.com (see docs/FREE_HOSTING.md)
+# and its connection values are entered below as environment variables.
+#
+# Variables marked `sync: false` are required and have no safe default:
+# they are prompted when the Blueprint is applied, or can be edited afterwards
+# under dentora-api → Environment.
+
+services:
+  - type: web
+    name: dentora-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: APP_NAME
+        value: DENTORA
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_VERSION
+        value: 1.0.0-phase03
+      # Generated locally: php artisan key:generate --show
+      - key: APP_KEY
+        sync: false
+      # Your Render service URL, e.g. https://dentora-api.onrender.com
+      - key: APP_URL
+        sync: false
+      # Your Netlify site URL, e.g. https://dentora-yourname.netlify.app
+      - key: FRONTEND_URL
+        sync: false
+      # Same as FRONTEND_URL (explicit CORS allowlist; never "*")
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      # Netlify hostname only, e.g. dentora-yourname.netlify.app
+      - key: SANCTUM_STATEFUL_DOMAINS
+        sync: false
+      # Render's edge router is the only path to the container; only the
+      # forwarded client/proto/port headers are trusted (see bootstrap/app.php).
+      - key: TRUSTED_PROXIES
+        value: "*"
+      # Neon PostgreSQL (use the direct endpoint, not the -pooler endpoint)
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_DATABASE
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+      # Sessions, cache, queue on PostgreSQL (no Redis required on the free tier)
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_LIFETIME
+        value: "120"
+      - key: SESSION_ENCRYPT
+        value: "false"
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: SESSION_HTTP_ONLY
+        value: "true"
+      - key: SESSION_SAME_SITE
+        value: lax
+      - key: CACHE_STORE
+        value: database
+      - key: CACHE_PREFIX
+        value: dentora
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: FILESYSTEM_DISK
+        value: public
+      # Free Render disk is ephemeral: switch to s3 + AWS_* for persistent avatars
+      - key: AVATAR_DISK
+        value: public
+      # Clinical case media is private. Set to s3 (with AWS_* below) so clinical images
+      # survive ephemeral instances; files are streamed only through authorised API routes.
+      - key: CLINICAL_MEDIA_DISK
+        value: local
+      # Allow student accounts to author clinical cases (also editable in the admin panel).
+      - key: CASE_STUDENT_AUTHORING
+        value: "false"
+      - key: RESOURCES_DISK
+        value: local
+      - key: BCRYPT_ROUNDS
+        value: "12"
+      # Safe fallback: writes verification/reset emails to logs, sends NOTHING.
+      # Switch to smtp and add MAIL_HOST/USERNAME/PASSWORD later (see docs/FREE_HOSTING.md).
+      - key: MAIL_MAILER
+        value: log
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_FROM_ADDRESS
+        value: no-reply@dentora.example
+      - key: MAIL_FROM_NAME
+        value: DENTORA
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning

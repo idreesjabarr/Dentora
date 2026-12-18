@@ -1,0 +1,25 @@
+# Build context exclusions for backend/Dockerfile.
+.git
+.gitignore
+.dockerignore
+.env
+.env.*
+vendor/
+node_modules/
+tests/
+docs/
+*.md
+phpunit.xml
+.phpunit.result.cache
+docker-compose*.yml
+
+# Runtime state — recreated at container start
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing/*
+bootstrap/cache/*.php
+public/storage
+public/hot
+public/build
