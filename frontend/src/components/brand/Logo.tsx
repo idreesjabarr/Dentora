@@ -11,16 +11,16 @@ interface LogoProps {
 }
 
 const sizeMap = {
-  sm: { mark: "h-5 w-5", text: "text-[13px] tracking-[0.28em]", gap: "gap-2" },
-  md: { mark: "h-6 w-6", text: "text-[15px] tracking-[0.3em]", gap: "gap-2.5" },
-  lg: { mark: "h-8 w-8", text: "text-xl tracking-[0.32em]", gap: "gap-3" },
+  sm: { mark: "h-7", text: "text-[13px] tracking-[0.28em]", gap: "gap-2" },
+  md: { mark: "h-9", text: "text-[15px] tracking-[0.3em]", gap: "gap-2.5" },
+  lg: { mark: "h-12", text: "text-xl tracking-[0.32em]", gap: "gap-3" },
 };
 
 export function Logo({ href = "/", variant = "dark", size = "md", showWordmark = true, className }: LogoProps) {
   const s = sizeMap[size];
   const content = (
     <span className={cn("inline-flex items-center", s.gap, variant === "light" ? "text-paper" : "text-ink", className)}>
-      <BrandMark className={s.mark} />
+      <BrandMark className={s.mark} tone={variant === "light" ? "light" : "color"} />
       {showWordmark && (
         <span className={cn("font-semibold uppercase leading-none", s.text)} dir="ltr">
           DENTORA
