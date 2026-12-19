@@ -18,16 +18,15 @@ export function AuthShell({ eyebrow, title, subtitle, children }: AuthShellProps
 
   return (
     <div className="grid min-h-dvh bg-paper lg:grid-cols-12">
-      <aside className="relative hidden overflow-hidden bg-ink p-10 text-paper lg:col-span-5 lg:flex lg:flex-col xl:col-span-5">
-        <div
+      <aside className="relative hidden overflow-hidden bg-violet-deep p-10 text-paper lg:col-span-5 lg:flex lg:flex-col xl:col-span-5">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/hero-smile.jpg"
+          alt=""
           aria-hidden="true"
-          className="absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
-            backgroundSize: "64px 64px",
-          }}
+          className="absolute inset-0 h-full w-full object-cover object-[65%_30%] opacity-70 rtl:-scale-x-100"
         />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#241466]/95 via-[#6c4fe0]/60 to-[#a98bf3]/30" />
         <div className="relative flex items-center justify-between">
           <Logo href="/" variant="light" size="md" />
           <span className="text-[10px] uppercase tracking-[0.2em] text-paper/40">{t.common.phaseLabel}</span>

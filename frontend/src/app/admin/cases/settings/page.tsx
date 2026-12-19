@@ -77,7 +77,7 @@ export default function AdminCaseSettingsPage() {
         <form onSubmit={(event) => void save(event)} className="flex flex-col gap-5">
           <div>
             <label className="flex items-start gap-3 text-[13.5px] font-medium text-ink">
-              <input type="checkbox" checked={allowStudent} onChange={(event) => setAllowStudent(event.target.checked)} className="mt-0.5 h-4 w-4 accent-[#17191c]" />
+              <input type="checkbox" checked={allowStudent} onChange={(event) => setAllowStudent(event.target.checked)} className="mt-0.5 h-4 w-4 accent-[#8b6cf0]" />
               <span>
                 {t.cases.admin.studentAuthoring}
                 <span className="mt-1 block text-[12px] font-normal text-charcoal/65">{t.cases.admin.studentAuthoringHint}</span>

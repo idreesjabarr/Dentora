@@ -23,7 +23,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="bg-paper">
+    <footer className="mx-3 mb-3 rounded-[2rem] bg-soft sm:mx-6 sm:mb-6 sm:rounded-[2.5rem]">
       <div className="container-editorial pb-8 pt-14 sm:pb-10 sm:pt-20">
         <div className="grid gap-10 border-b border-hairline pb-12 md:grid-cols-12">
           <div className="md:col-span-5">
@@ -37,7 +37,7 @@ export function Footer() {
             <ul className="mt-4 flex flex-col gap-2.5">
               {platformLinks.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href} className="text-[13.5px] text-charcoal/75 transition-colors hover:text-ink">
+                  <a href={link.href} className="text-[13.5px] text-charcoal/75 transition-colors hover:text-violet-deep">
                     {link.label}
                   </a>
                 </li>
@@ -50,7 +50,7 @@ export function Footer() {
             <ul className="mt-4 flex flex-col gap-2.5">
               {accountLinks.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="text-[13.5px] text-charcoal/75 transition-colors hover:text-ink">
+                  <Link href={link.href} className="text-[13.5px] text-charcoal/75 transition-colors hover:text-violet-deep">
                     {link.label}
                   </Link>
                 </li>

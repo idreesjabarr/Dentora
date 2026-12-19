@@ -38,6 +38,6 @@ export function Field({ label, htmlFor, error, hint, required, optionalLabel, ch
 }
 
 export const inputClasses =
-  "h-11 w-full rounded-lg border border-hairline bg-paper px-3.5 text-sm text-ink placeholder:text-muted/70 transition-colors focus:border-charcoal focus:outline-none disabled:bg-mist disabled:text-muted";
+  "h-11 w-full rounded-xl border border-hairline bg-paper px-3.5 text-sm text-ink placeholder:text-muted/70 transition-colors focus:border-violet focus:ring-2 focus:ring-violet/20 focus:outline-none disabled:bg-mist disabled:text-muted";
 
-export const inputErrorClasses = "border-charcoal ring-1 ring-charcoal/30";
+export const inputErrorClasses = "border-violet-deep ring-1 ring-violet-deep/30";

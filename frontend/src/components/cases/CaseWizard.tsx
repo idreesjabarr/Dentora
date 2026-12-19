@@ -722,7 +722,7 @@ export function CaseWizard({ caseId: initialCaseId, initial, specialties, catego
           <>
             <p className="text-[13px] font-medium text-charcoal">{t.cases.review.privacyDeclaration}</p>
             <label className="flex items-start gap-3 rounded-xl border border-hairline bg-soft/40 p-4 text-[13px] leading-6 text-charcoal">
-              <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1 h-4 w-4 accent-[#17191c]" />
+              <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1 h-4 w-4 accent-[#8b6cf0]" />
               <span>{t.cases.authoring.fields.consent}</span>
             </label>
             <p className="text-[12px] text-muted">{t.cases.authoring.fields.consentHint}</p>

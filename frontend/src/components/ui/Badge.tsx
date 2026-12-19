@@ -4,8 +4,8 @@ import { cn } from "@/lib/cn";
 type Tone = "neutral" | "dark" | "outline";
 
 const tones: Record<Tone, string> = {
-  neutral: "bg-mist text-charcoal border-transparent",
-  dark: "bg-ink text-paper border-transparent",
+  neutral: "bg-mist text-violet-deep border-transparent",
+  dark: "bg-violet text-paper border-transparent",
   outline: "bg-paper text-charcoal border-hairline",
 };
 

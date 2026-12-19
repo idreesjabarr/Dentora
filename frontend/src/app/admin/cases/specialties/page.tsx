@@ -200,7 +200,7 @@ export default function AdminSpecialtiesPage() {
                 <Input id="tax-slug" value={form.slug} onChange={(event) => setForm((f) => ({ ...f, slug: event.target.value }))} maxLength={80} />
               </Field>
               <label className="flex items-center gap-2 self-end pb-2 text-[13px] text-charcoal">
-                <input type="checkbox" checked={form.is_active} onChange={(event) => setForm((f) => ({ ...f, is_active: event.target.checked }))} className="h-4 w-4 accent-[#17191c]" />
+                <input type="checkbox" checked={form.is_active} onChange={(event) => setForm((f) => ({ ...f, is_active: event.target.checked }))} className="h-4 w-4 accent-[#8b6cf0]" />
                 {t.cases.admin.active}
               </label>
             </div>

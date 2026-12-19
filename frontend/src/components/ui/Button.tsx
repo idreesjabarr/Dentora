@@ -2,17 +2,18 @@ import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "ghost" | "inverse";
+type Variant = "primary" | "secondary" | "ghost" | "inverse" | "accent";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-ink text-paper hover:bg-charcoal active:scale-[0.985]",
-  secondary: "border border-hairline bg-paper text-ink hover:border-charcoal/40 hover:bg-soft",
-  ghost: "text-charcoal hover:bg-mist",
-  inverse: "bg-paper text-ink hover:bg-soft",
+  primary: "bg-ink text-paper hover:bg-violet-deep active:scale-[0.985]",
+  accent: "bg-violet-grad text-paper shadow-soft hover:brightness-105 active:scale-[0.985]",
+  secondary: "border border-hairline bg-paper text-ink hover:border-violet/50 hover:bg-lilac",
+  ghost: "text-charcoal hover:bg-lilac",
+  inverse: "bg-paper text-ink hover:bg-lilac",
 };
 
 const sizes: Record<Size, string> = {

@@ -2,62 +2,63 @@
 
 import { useI18n } from "@/components/providers/I18nProvider";
 import { Button } from "@/components/ui/Button";
-import { HeroVisual } from "./HeroVisual";
 
 export function Hero() {
   const { t } = useI18n();
   const h = t.home.hero;
 
   return (
-    <section className="relative overflow-hidden border-b border-hairline">
-      <div className="container-editorial pb-14 pt-10 sm:pb-20 sm:pt-14 lg:pb-24 lg:pt-16">
-        <div className="flex items-center justify-between gap-4 border-b border-hairline pb-5">
-          <span className="eyebrow">01 — {t.nav.platform}</span>
-          <span className="eyebrow">{t.home.footer.location}</span>
-        </div>
+    <section className="px-3 pb-4 pt-3 sm:px-6">
+      <div className="relative mx-auto max-w-[78rem] overflow-hidden rounded-[2rem] bg-lilac sm:rounded-[2.5rem]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/hero-smile.jpg"
+          alt=""
+          fetchPriority="high"
+          className="absolute inset-0 h-full w-full object-cover object-[62%_30%] rtl:-scale-x-100"
+        />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-ink/50 via-ink/10 to-ink/45 sm:bg-gradient-to-r sm:from-ink/55 sm:via-ink/15 sm:to-transparent rtl:sm:bg-gradient-to-l" />
 
-        <div className="mt-10 grid items-center gap-12 lg:mt-14 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-6 xl:col-span-6">
-            <p className="eyebrow animate-fade-in">{h.eyebrow}</p>
-            <h1 className="mt-5 text-balance text-[2.6rem] font-medium leading-[1.04] tracking-[-0.035em] text-ink sm:text-6xl lg:text-[4.15rem] xl:text-[4.5rem]">
+        <div className="relative flex min-h-[36rem] flex-col justify-between gap-10 p-5 sm:min-h-[41rem] sm:p-10 lg:p-12">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-paper/85 px-3.5 py-1.5 text-[12px] font-semibold text-charcoal backdrop-blur">
+              <span className="h-2 w-2 rounded-full bg-violet" aria-hidden="true" />
+              {h.eyebrow}
+            </span>
+
+            <h1 className="mt-6 max-w-2xl text-balance text-[2.5rem] font-bold leading-[1.15] text-paper sm:text-6xl lg:text-[4.1rem]">
               <span className="block">{h.titleLine1}</span>
-              <span className="block text-charcoal/55">{h.titleLine2}</span>
+              <span className="block">{h.titleLine2}</span>
             </h1>
-            <p className="mt-6 max-w-xl text-pretty text-[15px] leading-7 text-charcoal/75 sm:text-base">
-              {h.description}
-            </p>
+            <p className="mt-5 max-w-lg text-pretty text-[15px] leading-7 text-paper/90 sm:text-base">{h.description}</p>
 
             <div className="mt-8 flex flex-col gap-3 xs:flex-row xs:items-center">
               <Button href="/sign-up" size="lg" className="w-full xs:w-auto">
                 {h.primaryCta}
-                <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 rtl:-scale-x-100" fill="none" aria-hidden="true">
-                  <path d="M2.5 8h10M9 4.5 12.5 8 9 11.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
               </Button>
-              <Button href="#platform" variant="secondary" size="lg" className="w-full xs:w-auto">
+              <Button href="#platform" variant="inverse" size="lg" className="w-full xs:w-auto">
                 {h.secondaryCta}
               </Button>
             </div>
-            <p className="mt-5 text-[12px] leading-relaxed text-muted">{h.note}</p>
-
-            <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-hairline pt-6 sm:gap-8">
-              <div>
-                <dt className="text-[11px] text-muted sm:text-xs">{h.statLanguagesLabel}</dt>
-                <dd className="mt-1.5 text-2xl font-medium tracking-tight text-ink sm:text-3xl ltr-numeric">{h.statLanguagesValue}</dd>
-              </div>
-              <div className="border-s border-hairline ps-4 sm:ps-8">
-                <dt className="text-[11px] text-muted sm:text-xs">{h.statTracksLabel}</dt>
-                <dd className="mt-1.5 text-2xl font-medium tracking-tight text-ink sm:text-3xl ltr-numeric">{h.statTracksValue}</dd>
-              </div>
-              <div className="border-s border-hairline ps-4 sm:ps-8">
-                <dt className="text-[11px] text-muted sm:text-xs">{h.statStandardLabel}</dt>
-                <dd className="mt-1.5 text-2xl font-medium tracking-tight text-ink sm:text-3xl ltr-numeric">{h.statStandardValue}</dd>
-              </div>
-            </dl>
           </div>
 
-          <div className="lg:col-span-6 xl:col-span-6">
-            <HeroVisual />
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <p className="max-w-xs text-[13px] leading-6 text-paper/90">{h.note}</p>
+
+            <dl className="grid w-full grid-cols-3 gap-2 rounded-3xl bg-paper/80 p-4 backdrop-blur-xl sm:w-auto sm:min-w-[22rem] sm:gap-6 sm:p-5">
+              <div>
+                <dd className="text-2xl font-bold text-ink ltr-numeric sm:text-3xl">{h.statLanguagesValue}</dd>
+                <dt className="mt-1 text-[11px] leading-4 text-charcoal/70 sm:text-xs">{h.statLanguagesLabel}</dt>
+              </div>
+              <div>
+                <dd className="text-2xl font-bold text-ink ltr-numeric sm:text-3xl">{h.statTracksValue}</dd>
+                <dt className="mt-1 text-[11px] leading-4 text-charcoal/70 sm:text-xs">{h.statTracksLabel}</dt>
+              </div>
+              <div>
+                <dd className="text-2xl font-bold text-violet-deep ltr-numeric sm:text-3xl">{h.statStandardValue}</dd>
+                <dt className="mt-1 text-[11px] leading-4 text-charcoal/70 sm:text-xs">{h.statStandardLabel}</dt>
+              </div>
+            </dl>
           </div>
         </div>
       </div>

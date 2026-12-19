@@ -1,17 +1,31 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Rudaw";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/Rudaw-Regular.ttf") format("truetype");
+}
+
 @theme {
   --color-paper: #ffffff;
-  --color-soft: #fafafa;
-  --color-mist: #f2f3f4;
-  --color-line: #e5e7eb;
-  --color-hairline: #e6e8eb;
-  --color-muted: #8a9099;
-  --color-charcoal: #25282c;
-  --color-ink: #17191c;
+  --color-soft: #f8f6ff;
+  --color-mist: #efecff;
+  --color-line: #e6e1f8;
+  --color-hairline: #e6e1f8;
+  --color-muted: #7b7694;
+  --color-charcoal: #2a2640;
+  --color-ink: #14111f;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-arabic: var(--font-vazirmatn), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-violet: #8b6cf0;
+  --color-violet-deep: #6c4fe0;
+  --color-orchid: #a98bf3;
+  --color-lilac: #f1eeff;
+  --color-aqua: #e8f8fa;
+
+  --font-sans: "Rudaw", var(--font-vazirmatn), var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-arabic: "Rudaw", var(--font-vazirmatn), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --breakpoint-xs: 24rem;
   --tracking-brand: 0.3em;
@@ -52,7 +66,7 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #17191c;
+  --foreground: #14111f;
   color-scheme: light;
 }
 
@@ -67,15 +81,24 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-feature-settings: "ss01" on, "cv11" on;
+  font-family: "Rudaw", var(--font-vazirmatn), var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   min-height: 100dvh;
   overflow-x: hidden;
 }
 
 html[dir="rtl"] body {
-  font-family: var(--font-vazirmatn), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: "Rudaw", var(--font-vazirmatn), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: normal;
+}
+
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3,
+html[dir="rtl"] h4,
+html[dir="rtl"] p,
+html[dir="rtl"] a,
+html[dir="rtl"] button {
+  letter-spacing: 0 !important;
 }
 
 html[dir="rtl"] .ltr-numeric {
@@ -84,14 +107,14 @@ html[dir="rtl"] .ltr-numeric {
 }
 
 ::selection {
-  background: #25282c;
+  background: #8b6cf0;
   color: #ffffff;
 }
 
 :focus-visible {
-  outline: 2px solid #25282c;
+  outline: 2px solid #6c4fe0;
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 8px;
 }
 
 @layer utilities {
@@ -119,7 +142,7 @@ html[dir="rtl"] .ltr-numeric {
     font-weight: 600;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: #8a9099;
+    color: #7b7694;
   }
 
   html[dir="rtl"] .eyebrow {
@@ -132,6 +155,14 @@ html[dir="rtl"] .ltr-numeric {
     background-image: linear-gradient(to right, rgba(229, 231, 235, 0.55) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(229, 231, 235, 0.55) 1px, transparent 1px);
     background-size: 64px 64px;
+  }
+
+  .bg-violet-grad {
+    background-image: linear-gradient(135deg, #a98bf3 0%, #7c5cf0 100%);
+  }
+
+  .shadow-soft {
+    box-shadow: 0 10px 40px -12px rgba(108, 79, 224, 0.28);
   }
 
   .text-balance {
