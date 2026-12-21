@@ -60,6 +60,10 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
+        $exceptions->render(function (\App\Services\Ai\AiException $e, Request $request) {
+            return ApiResponse::error($e->getMessage(), null, $e->errorCode, $e->status, $e->meta);
+        });
+
         $exceptions->render(function (ValidationException $e, Request $request) {
             if ($request->is('api/*') || $request->expectsJson()) {
                 return ApiResponse::error('The given data was invalid.', $e->errors(), 'VALIDATION_ERROR', 422);

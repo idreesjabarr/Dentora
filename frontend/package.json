@@ -14,12 +14,15 @@
     "test:e2e": "node e2e/run.mjs",
     "test:proxy": "node e2e/proxy-tests.mjs",
     "test:e2e:p02": "node e2e/phase02.mjs",
-    "test:e2e:p03": "node e2e/phase03.mjs"
+    "test:e2e:p03": "node e2e/phase03.mjs",
+    "test:e2e:p04": "node e2e/phase04.mjs"
   },
   "dependencies": {
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

@@ -11,6 +11,8 @@ import type { NextRequest } from "next/server";
  */
 
 const UPSTREAM_TIMEOUT_MS = 20_000;
+// AI answers (including streamed ones) take longer than ordinary API calls.
+const AI_UPSTREAM_TIMEOUT_MS = 150_000;
 const MAX_BODY_BYTES = 6 * 1024 * 1024;
 
 const ALLOWED_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"] as const;
@@ -220,7 +222,7 @@ export async function proxyRequest(
       body: body && body.byteLength > 0 ? body : undefined,
       redirect: "manual",
       cache: "no-store",
-      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      signal: AbortSignal.timeout(pathname.startsWith("/api/v1/ai/") ? AI_UPSTREAM_TIMEOUT_MS : UPSTREAM_TIMEOUT_MS),
     });
   } catch {
     return errorResponse(502, "Service temporarily unavailable.", "UPSTREAM_UNAVAILABLE");
@@ -252,6 +254,12 @@ export async function proxyRequest(
   }
 
   responseHeaders.set("x-content-type-options", "nosniff");
+
+  // Server-sent events (AI streaming) must not be cached, transformed or buffered by proxies.
+  if ((upstream.headers.get("content-type") ?? "").startsWith("text/event-stream")) {
+    responseHeaders.set("cache-control", "no-cache, no-transform");
+    responseHeaders.set("x-accel-buffering", "no");
+  }
 
   const status = upstream.status;
   const nullBody = status === 204 || status === 205 || status === 304 || method === "HEAD";

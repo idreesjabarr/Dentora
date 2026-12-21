@@ -2,6 +2,21 @@ import type { Locale } from "@/i18n";
 import type {
   AccountType,
   AdminOverview,
+  AiAdminSettings,
+  AiAdminSettingsPayload,
+  AiAnswer,
+  AiConversation,
+  AiConversationDetail,
+  AiDocument,
+  AiLanguage,
+  AiMessage,
+  AiSource,
+  AiStatus,
+  AiStudyItem,
+  AiStudyItemSummary,
+  AiStudyProgress,
+  AiStudyType,
+  AiUsageSummary,
   CaseAdminStats,
   CaseAuthorStats,
   CaseCommentItem,
@@ -1191,5 +1206,189 @@ export const caseAdminApi = {
     await ensureCsrf();
     const res = await apiRequest<CaseSettings>("/api/v1/cases/admin/settings", { method: "PATCH", body: payload });
     return res.data;
+  },
+};
+
+
+// ----- Phase 04: AI Dental Learning Assistant -----
+export interface AiStreamHandlers {
+  onMeta?: (meta: { user_message: AiMessage; sources: AiSource[]; privacy_warning: boolean }) => void;
+  onDelta?: (text: string) => void;
+  onDone?: (message: AiMessage) => void;
+  onError?: (error: ApiError) => void;
+}
+
+/**
+ * Streams an AI answer over server-sent events. Pre-flight problems (limits, validation, not
+ * configured) arrive as ordinary JSON errors and are thrown as ApiError before any event.
+ * Pass text = undefined to answer the latest question again.
+ */
+export async function streamAiAnswer(
+  conversationId: number,
+  body: { text?: string; language?: AiLanguage },
+  handlers: AiStreamHandlers,
+  signal?: AbortSignal,
+): Promise<void> {
+  await ensureCsrf();
+
+  const headers: Record<string, string> = {
+    Accept: "text/event-stream",
+    "Content-Type": "application/json",
+    "X-Requested-With": "XMLHttpRequest",
+  };
+  const xsrf = readCookie("XSRF-TOKEN");
+  if (xsrf) headers["X-XSRF-TOKEN"] = xsrf;
+
+  let response: Response;
+  try {
+    response = await fetch(`/api/v1/ai/conversations/${conversationId}/stream`, {
+      method: "POST",
+      credentials: "include",
+      headers,
+      body: JSON.stringify(body),
+      signal,
+    });
+  } catch {
+    if (signal?.aborted) return;
+    throw new ApiError("Network request failed.", 0, "NETWORK");
+  }
+
+  const contentType = response.headers.get("content-type") ?? "";
+
+  if (!response.ok || !contentType.includes("text/event-stream") || !response.body) {
+    let payload: { message?: string; error?: { code?: string } } | null = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+    throw new ApiError(payload?.message ?? "Request failed.", response.status, payload?.error?.code ?? `HTTP_${response.status}`);
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  const dispatch = (raw: string) => {
+    let event = "message";
+    let data = "";
+    for (const line of raw.split("\n")) {
+      if (line.startsWith("event:")) event = line.slice(6).trim();
+      else if (line.startsWith("data:")) data += line.slice(5).trim();
+    }
+    if (!data) return;
+    let parsed: Record<string, unknown>;
+    try {
+      parsed = JSON.parse(data) as Record<string, unknown>;
+    } catch {
+      return;
+    }
+    if (event === "meta") handlers.onMeta?.(parsed as never);
+    else if (event === "delta") handlers.onDelta?.(String(parsed.t ?? ""));
+    else if (event === "done") handlers.onDone?.(parsed.message as AiMessage);
+    else if (event === "error") handlers.onError?.(new ApiError(String(parsed.message ?? "Request failed."), 503, String(parsed.code ?? "ERROR")));
+  };
+
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let index: number;
+      while ((index = buffer.indexOf("\n\n")) !== -1) {
+        dispatch(buffer.slice(0, index));
+        buffer = buffer.slice(index + 2);
+      }
+    }
+  } catch {
+    if (signal?.aborted) return;
+    throw new ApiError("The connection was interrupted.", 0, "NETWORK");
+  }
+}
+
+export const aiApi = {
+  async status(): Promise<AiStatus> {
+    return (await apiRequest<AiStatus>("/api/v1/ai/status")).data;
+  },
+  async conversations(): Promise<AiConversation[]> {
+    return (await apiRequest<AiConversation[]>("/api/v1/ai/conversations")).data;
+  },
+  async createConversation(language?: AiLanguage): Promise<AiConversation> {
+    await ensureCsrf();
+    return (await apiRequest<AiConversation>("/api/v1/ai/conversations", { method: "POST", body: { language } })).data;
+  },
+  async conversation(id: number): Promise<AiConversationDetail> {
+    return (await apiRequest<AiConversationDetail>(`/api/v1/ai/conversations/${id}`)).data;
+  },
+  async renameConversation(id: number, title: string): Promise<AiConversation> {
+    await ensureCsrf();
+    return (await apiRequest<AiConversation>(`/api/v1/ai/conversations/${id}`, { method: "PATCH", body: { title } })).data;
+  },
+  async deleteConversation(id: number): Promise<void> {
+    await ensureCsrf();
+    await apiRequest<null>(`/api/v1/ai/conversations/${id}`, { method: "DELETE" });
+  },
+  async deleteAllConversations(): Promise<void> {
+    await ensureCsrf();
+    await apiRequest<unknown>("/api/v1/ai/conversations", { method: "DELETE", body: { confirm: true } });
+  },
+  async send(id: number, text: string, language?: AiLanguage): Promise<AiAnswer> {
+    await ensureCsrf();
+    return (await apiRequest<AiAnswer>(`/api/v1/ai/conversations/${id}/messages`, { method: "POST", body: { text, language } })).data;
+  },
+  async regenerate(id: number, language?: AiLanguage): Promise<AiAnswer> {
+    await ensureCsrf();
+    return (await apiRequest<AiAnswer>(`/api/v1/ai/conversations/${id}/regenerate`, { method: "POST", body: { language } })).data;
+  },
+  async studyItems(type?: AiStudyType): Promise<AiStudyItemSummary[]> {
+    const query = type ? `?type=${type}` : "";
+    return (await apiRequest<AiStudyItemSummary[]>(`/api/v1/ai/study${query}`)).data;
+  },
+  async generate(type: AiStudyType, body: Record<string, unknown>): Promise<AiStudyItem> {
+    await ensureCsrf();
+    return (await apiRequest<AiStudyItem>(`/api/v1/ai/study/generate/${type}`, { method: "POST", body })).data;
+  },
+  async studyItem(id: number): Promise<AiStudyItem> {
+    return (await apiRequest<AiStudyItem>(`/api/v1/ai/study/items/${id}`)).data;
+  },
+  async saveProgress(id: number, progress: AiStudyProgress): Promise<AiStudyItem> {
+    await ensureCsrf();
+    return (await apiRequest<AiStudyItem>(`/api/v1/ai/study/items/${id}`, { method: "PATCH", body: { progress } })).data;
+  },
+  async deleteStudyItem(id: number): Promise<void> {
+    await ensureCsrf();
+    await apiRequest<null>(`/api/v1/ai/study/items/${id}`, { method: "DELETE" });
+  },
+};
+
+export const aiAdminApi = {
+  async settings(): Promise<AiAdminSettingsPayload> {
+    return (await apiRequest<AiAdminSettingsPayload>("/api/v1/admin/ai/settings")).data;
+  },
+  async updateSettings(values: Partial<AiAdminSettings>): Promise<AiAdminSettingsPayload> {
+    await ensureCsrf();
+    return (await apiRequest<AiAdminSettingsPayload>("/api/v1/admin/ai/settings", { method: "PATCH", body: values })).data;
+  },
+  async test(): Promise<{ ok: boolean; provider: string; model: string; latency_ms: number }> {
+    await ensureCsrf();
+    return (await apiRequest<{ ok: boolean; provider: string; model: string; latency_ms: number }>("/api/v1/admin/ai/test", { method: "POST" })).data;
+  },
+  async usage(days = 14): Promise<AiUsageSummary> {
+    return (await apiRequest<AiUsageSummary>(`/api/v1/admin/ai/usage?days=${days}`)).data;
+  },
+  async documents(): Promise<AiDocument[]> {
+    return (await apiRequest<AiDocument[]>("/api/v1/admin/ai/documents")).data;
+  },
+  async addDocument(form: FormData): Promise<AiDocument> {
+    await ensureCsrf();
+    return (await apiRequest<AiDocument>("/api/v1/admin/ai/documents", { method: "POST", formData: form })).data;
+  },
+  async updateDocument(id: number, values: Partial<Pick<AiDocument, "title" | "description" | "visibility" | "license_note">> & { status?: "ready" | "disabled" }): Promise<AiDocument> {
+    await ensureCsrf();
+    return (await apiRequest<AiDocument>(`/api/v1/admin/ai/documents/${id}`, { method: "PATCH", body: values })).data;
+  },
+  async deleteDocument(id: number): Promise<void> {
+    await ensureCsrf();
+    await apiRequest<null>(`/api/v1/admin/ai/documents/${id}`, { method: "DELETE" });
   },
 };

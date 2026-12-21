@@ -24,6 +24,8 @@ return [
         'cases.manage_all' => 'Manage all clinical cases, media and reviewers',
         'cases.moderate_comments' => 'Moderate clinical case comments and reports',
         'cases.manage_taxonomy' => 'Manage clinical specialties, categories, tags and settings',
+        'ai.use' => 'Use the AI Dental Learning Assistant',
+        'ai.manage' => 'Configure the AI assistant, its limits, usage and knowledge base',
     ],
 
     'roles' => [
@@ -44,31 +46,32 @@ return [
                 'quizzes.manage_all', 'community.moderate',
                 'cases.author', 'cases.review', 'cases.publish', 'cases.manage_all',
                 'cases.moderate_comments', 'cases.manage_taxonomy',
+                'ai.use', 'ai.manage',
             ],
         ],
         'moderator' => [
             'name' => 'Moderator',
             'description' => 'Reviews accounts and community content in later phases.',
             'is_administrative' => true,
-            'permissions' => ['admin.dashboard.view', 'users.view', 'community.moderate', 'cases.moderate_comments'],
+            'permissions' => ['admin.dashboard.view', 'users.view', 'community.moderate', 'cases.moderate_comments', 'ai.use'],
         ],
         'instructor' => [
             'name' => 'Instructor',
             'description' => 'Dental educator and instructor.',
             'is_administrative' => false,
-            'permissions' => ['academy.courses.manage', 'quizzes.manage', 'cases.author', 'cases.review'],
+            'permissions' => ['academy.courses.manage', 'quizzes.manage', 'cases.author', 'cases.review', 'ai.use'],
         ],
         'student' => [
             'name' => 'Student',
             'description' => 'Dental student.',
             'is_administrative' => false,
-            'permissions' => [],
+            'permissions' => ['ai.use'],
         ],
         'dentist' => [
             'name' => 'Dentist',
             'description' => 'General dentist or dental specialist.',
             'is_administrative' => false,
-            'permissions' => ['cases.author'],
+            'permissions' => ['cases.author', 'ai.use'],
         ],
     ],
 

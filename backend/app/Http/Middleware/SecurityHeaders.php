@@ -23,9 +23,11 @@ class SecurityHeaders
         }
 
         if ($request->is('api/*')) {
-            // Streamed binary responses (clinical images) keep their own content type.
+            // Streamed binary responses (clinical images) and server-sent events (the AI assistant
+            // stream) keep their own content type.
             $currentType = (string) $response->headers->get('Content-Type', '');
-            $isBinary = str_starts_with($currentType, 'image/') || str_starts_with($currentType, 'application/pdf');
+            $isBinary = str_starts_with($currentType, 'image/') || str_starts_with($currentType, 'application/pdf')
+                || str_starts_with($currentType, 'text/event-stream');
             if (! $isBinary) {
                 $response->headers->set('Content-Type', 'application/json; charset=utf-8');
                 $response->headers->set('Cache-Control', 'no-store, private');

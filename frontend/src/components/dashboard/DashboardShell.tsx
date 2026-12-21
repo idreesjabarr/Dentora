@@ -92,6 +92,12 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     { href: "/quizzes", label: t.sidebar.quizzes, icon: <CheckIcon className="h-[18px] w-[18px]" />, exact: true },
     { href: "/quizzes/history", label: t.sidebar.quizHistory, icon: <ListIcon className="h-[18px] w-[18px]" /> },
     { href: "/community", label: t.sidebar.community, icon: <ChatIcon className="h-[18px] w-[18px]" /> },
+    ...(can("ai.use")
+      ? [
+          { href: "/assistant", label: t.ai.nav.assistant, icon: <ChatIcon className="h-[18px] w-[18px]" />, exact: true },
+          { href: "/assistant/study", label: t.ai.nav.study, icon: <ClipboardIcon className="h-[18px] w-[18px]" /> },
+        ]
+      : []),
     { href: "/cases", label: t.cases.navTitle, icon: <BookIcon className="h-[18px] w-[18px]" /> },
     { href: "/dashboard/cases", label: t.cases.authoring.title, icon: <ClipboardIcon className="h-[18px] w-[18px]" /> },
     { href: "/dashboard/saved-cases", label: t.cases.panels.savedCases, icon: <ListIcon className="h-[18px] w-[18px]" /> },
@@ -126,10 +132,18 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   if (can("cases.moderate_comments") || can("cases.manage_all")) {
     adminNav.push({ href: "/admin/cases/moderation", label: t.cases.moderation.title, icon: <FlagIcon className="h-[18px] w-[18px]" /> });
   }
+  if (can("ai.manage")) {
+    adminNav.push({ href: "/admin/ai", label: t.ai.nav.adminSettings, icon: <KeyIcon className="h-[18px] w-[18px]" />, exact: true });
+    adminNav.push({ href: "/admin/ai/documents", label: t.ai.nav.adminKnowledge, icon: <BookIcon className="h-[18px] w-[18px]" /> });
+  }
   if (can("roles.view")) adminNav.push({ href: "/admin/roles", label: t.sidebar.adminRoles, icon: <KeyIcon className="h-[18px] w-[18px]" /> });
   if (can("audit_logs.view")) adminNav.push({ href: "/admin/audit-logs", label: t.sidebar.adminAudit, icon: <ListIcon className="h-[18px] w-[18px]" /> });
 
   const titleRules: Array<[string, string]> = [
+    ["/assistant/study", t.ai.study.title],
+    ["/assistant", t.ai.chat.title],
+    ["/admin/ai/documents", t.ai.admin.knowledgeTitle],
+    ["/admin/ai", t.ai.admin.settingsTitle],
     ["/dashboard/cases/new", t.cases.authoring.newCase],
     ["/dashboard/cases", t.cases.authoring.title],
     ["/dashboard/saved-cases", t.cases.saved.title],

@@ -828,3 +828,171 @@ export interface CaseAdminOverview {
 export interface CaseAdminOverviewExtension {
   clinical?: CaseAdminOverview;
 }
+
+// ----- Phase 04: AI Dental Learning Assistant -----
+export type AiLanguage = "ku" | "ar" | "en";
+export type AiStudyType = "summary" | "quiz" | "flashcards" | "plan" | "explain" | "translate";
+
+export interface AiQuota {
+  unlimited: boolean;
+  messages_used: number;
+  messages_limit: number;
+  messages_remaining: number | null;
+  tokens_used: number;
+  tokens_limit: number;
+}
+
+export interface AiStatus {
+  enabled: boolean;
+  configured: boolean;
+  available: boolean;
+  study_enabled: boolean;
+  knowledge_enabled: boolean;
+  max_input_chars: number;
+  max_study_input_chars: number;
+  languages: AiLanguage[];
+  quota: AiQuota;
+}
+
+export interface AiSource {
+  id: string;
+  document_id: number;
+  title: string;
+  position: number;
+  excerpt: string;
+}
+
+export interface AiMessage {
+  id: number;
+  role: "user" | "assistant";
+  content: string;
+  status: "ok" | "stopped" | null;
+  sources: AiSource[];
+  grounded: boolean;
+  created_at: string | null;
+}
+
+export interface AiConversation {
+  id: number;
+  title: string | null;
+  language: AiLanguage | null;
+  last_message_at: string | null;
+  created_at: string | null;
+}
+
+export interface AiConversationDetail extends AiConversation {
+  messages: AiMessage[];
+}
+
+export interface AiAnswer {
+  user_message: AiMessage;
+  assistant_message: AiMessage;
+  conversation: { id: number; title: string | null; last_message_at: string | null };
+  privacy_warning: boolean;
+}
+
+export interface AiStudyProgress {
+  known?: number[];
+  done?: string[];
+  last_score?: number;
+}
+
+export interface AiStudyPayloadBase {
+  title: string;
+  sources: AiSource[];
+  progress: AiStudyProgress | Record<string, never>;
+}
+
+export interface AiSummaryPayload extends AiStudyPayloadBase {
+  summary: string;
+  key_points: string[];
+  terms: { term: string; definition: string }[];
+}
+export interface AiQuizPayload extends AiStudyPayloadBase {
+  questions: { question: string; options: string[]; correct_index: number; explanation: string }[];
+}
+export interface AiFlashcardsPayload extends AiStudyPayloadBase {
+  cards: { front: string; back: string }[];
+}
+export interface AiPlanPayload extends AiStudyPayloadBase {
+  goal: string;
+  days: { day: number; focus: string; tasks: string[]; minutes: number }[];
+}
+export interface AiExplainPayload extends AiStudyPayloadBase {
+  explanation: string;
+  example: string;
+  common_mistakes: string[];
+}
+export interface AiTranslatePayload extends AiStudyPayloadBase {
+  translation: string;
+  glossary: { source: string; target: string }[];
+}
+
+export type AiStudyPayload =
+  | AiSummaryPayload
+  | AiQuizPayload
+  | AiFlashcardsPayload
+  | AiPlanPayload
+  | AiExplainPayload
+  | AiTranslatePayload;
+
+export interface AiStudyItemSummary {
+  id: number;
+  type: AiStudyType;
+  title: string;
+  topic: string | null;
+  language: AiLanguage | null;
+  created_at: string | null;
+}
+
+export interface AiStudyItem extends AiStudyItemSummary {
+  payload: AiStudyPayload;
+}
+
+export interface AiAdminSettings {
+  enabled: boolean;
+  knowledge_enabled: boolean;
+  study_enabled: boolean;
+  daily_messages: number;
+  daily_tokens: number;
+  per_minute: number;
+  model: string | null;
+}
+
+export interface AiAdminSettingsPayload {
+  settings: AiAdminSettings;
+  provider: { name: string; configured: boolean; default_model: string; effective_model: string };
+}
+
+export interface AiUsageSummary {
+  days: number;
+  totals: {
+    chat_requests: number;
+    study_requests: number;
+    errors: number;
+    input_tokens: number;
+    output_tokens: number;
+    active_users: number;
+    avg_latency_ms: number;
+  };
+  daily: { date: string; requests: number; tokens: number }[];
+  errors: { code: string | null; count: number }[];
+  top_users: { user_id: number; name: string; requests: number; tokens: number }[];
+  documents: { total: number; ready: number };
+}
+
+export interface AiDocument {
+  id: number;
+  title: string;
+  description: string | null;
+  language: AiLanguage | null;
+  source_type: "text" | "markdown" | "pdf";
+  license_note: string | null;
+  visibility: "all" | "staff";
+  status: "processing" | "ready" | "failed" | "disabled";
+  char_count: number;
+  chunk_count: number;
+  error: string | null;
+  uploaded_by: string | null;
+  created_at: string | null;
+}

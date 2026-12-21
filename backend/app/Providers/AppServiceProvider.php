@@ -86,6 +86,18 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(15)->by($request->user()?->id ?: $request->ip());
         });
 
+        RateLimiter::for('ai-chat', function (Request $request) {
+            return Limit::perMinute(max(1, (int) \App\Services\Ai\AiSettings::get('per_minute')))->by($request->user()?->id ?: $request->ip());
+        });
+
+        RateLimiter::for('ai-study', function (Request $request) {
+            return Limit::perMinute(max(1, (int) config('ai.limits.study_per_minute')))->by($request->user()?->id ?: $request->ip());
+        });
+
+        RateLimiter::for('ai-documents', function (Request $request) {
+            return Limit::perMinute(10)->by($request->user()?->id ?: $request->ip());
+        });
+
         RateLimiter::for('uploads', function (Request $request) {
             return Limit::perMinute(30)->by($request->user()?->id ?: $request->ip());
         });

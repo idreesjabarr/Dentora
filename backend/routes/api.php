@@ -2,10 +2,16 @@
 
 use App\Http\Controllers\Api\V1\Academy\AcademyController;
 use App\Http\Controllers\Api\V1\Academy\AcademyManageController;
+use App\Http\Controllers\Api\V1\Admin\AiAdminController;
+use App\Http\Controllers\Api\V1\Admin\AiDocumentController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogsController;
 use App\Http\Controllers\Api\V1\Admin\OverviewController;
 use App\Http\Controllers\Api\V1\Admin\RolesController;
 use App\Http\Controllers\Api\V1\Admin\UsersController;
+use App\Http\Controllers\Api\V1\Ai\ChatController as AiChatController;
+use App\Http\Controllers\Api\V1\Ai\ConversationController as AiConversationController;
+use App\Http\Controllers\Api\V1\Ai\StatusController as AiStatusController;
+use App\Http\Controllers\Api\V1\Ai\StudyController as AiStudyController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Clinical\CaseAdminController;
 use App\Http\Controllers\Api\V1\Clinical\CaseAuthoringController;
@@ -72,6 +78,42 @@ Route::prefix('v1')->group(function () {
             Route::post('/auth/email/resend', [AuthController::class, 'resendVerification'])->middleware('throttle:3,1');
 
             Route::get('/dashboard', [DashboardController::class, 'show']);
+
+            // ----- Phase 04: AI Dental Learning Assistant -----
+            Route::prefix('ai')->middleware('permission:ai.use')->group(function () {
+                Route::get('/status', AiStatusController::class);
+
+                Route::get('/conversations', [AiConversationController::class, 'index']);
+                Route::post('/conversations', [AiConversationController::class, 'store']);
+                Route::delete('/conversations', [AiConversationController::class, 'destroyAll']);
+                Route::get('/conversations/{conversation}', [AiConversationController::class, 'show'])->whereNumber('conversation');
+                Route::patch('/conversations/{conversation}', [AiConversationController::class, 'update'])->whereNumber('conversation');
+                Route::delete('/conversations/{conversation}', [AiConversationController::class, 'destroy'])->whereNumber('conversation');
+
+                Route::middleware('throttle:ai-chat')->group(function () {
+                    Route::post('/conversations/{conversation}/messages', [AiChatController::class, 'send'])->whereNumber('conversation');
+                    Route::post('/conversations/{conversation}/regenerate', [AiChatController::class, 'regenerate'])->whereNumber('conversation');
+                    Route::post('/conversations/{conversation}/stream', [AiChatController::class, 'stream'])->whereNumber('conversation');
+                });
+
+                Route::get('/study', [AiStudyController::class, 'index']);
+                Route::post('/study/generate/{type}', [AiStudyController::class, 'generate'])->middleware('throttle:ai-study');
+                Route::get('/study/items/{item}', [AiStudyController::class, 'show'])->whereNumber('item');
+                Route::patch('/study/items/{item}', [AiStudyController::class, 'update'])->whereNumber('item');
+                Route::delete('/study/items/{item}', [AiStudyController::class, 'destroy'])->whereNumber('item');
+            });
+
+            Route::prefix('admin/ai')->middleware('permission:ai.manage')->group(function () {
+                Route::get('/settings', [AiAdminController::class, 'settings']);
+                Route::patch('/settings', [AiAdminController::class, 'updateSettings']);
+                Route::post('/test', [AiAdminController::class, 'test'])->middleware('throttle:6,1');
+                Route::get('/usage', [AiAdminController::class, 'usage']);
+                Route::get('/documents', [AiDocumentController::class, 'index']);
+                Route::post('/documents', [AiDocumentController::class, 'store'])->middleware('throttle:ai-documents');
+                Route::get('/documents/{document}', [AiDocumentController::class, 'show'])->whereNumber('document');
+                Route::patch('/documents/{document}', [AiDocumentController::class, 'update'])->whereNumber('document');
+                Route::delete('/documents/{document}', [AiDocumentController::class, 'destroy'])->whereNumber('document');
+            });
 
             Route::patch('/profile', [ProfileController::class, 'update']);
             Route::post('/profile/avatar', [ProfileController::class, 'avatar'])->middleware('throttle:uploads');
